@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Draw Spinner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .wheel {
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+        .segment-1 { background-color: #ef4444; } /* Red */
+        .segment-2 { background-color: #3b82f6; } /* Blue */
+        .segment-3 { background-color: #22c55e; } /* Green */
+        .segment-4 { background-color: #eab308; } /* Yellow */
+        
+        .pointer {
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center font-sans">
+
+    <div class="max-w-md w-full p-6 text-center">
+        <h1 class="text-3xl font-bold text-slate-800 mb-8">Lucky Spin!</h1>
+        
+        <div class="relative w-72 h-72 mx-auto">
+            <!-- Fixed Pointer -->
+            <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-slate-900 pointer z-10"></div>
+            
+            <!-- Spinning Wheel -->
+            <div id="wheel" class="wheel w-full h-full rounded-full border-4 border-slate-900 shadow-xl overflow-hidden relative rotate-0">
+                <div class="absolute inset-0 grid grid-cols-2 grid-rows-2">
+                    <!-- Rotation is clockwise. Pointer at 12 o'clock means: -->
+                    <!-- 0-90 deg covers the top-right quadrant -->
+                    <!-- 90-180 deg covers the bottom-right quadrant -->
+                    <!-- 180-270 deg covers the bottom-left quadrant -->
+                    <!-- 270-360 deg covers the top-left quadrant -->
+                    <div class="segment-1 flex items-center justify-center font-bold text-white p-2">Gift Card</div>
+                    <div class="segment-2 flex items-center justify-center font-bold text-white p-2">Movie Tix</div>
+                    <div class="segment-3 flex items-center justify-center font-bold text-white p-2">Coffee</div>
+                    <div class="segment-4 flex items-center justify-center font-bold text-slate-900 p-2">Mystery Box</div>
+                </div>
+            </div>
+        </div>
+
+        <button id="spin-btn" class="mt-12 bg-slate-900 text-white px-8 py-3 rounded-full font-semibold hover:bg-slate-700 transition active:scale-95 disabled:opacity-50">
+            Spin the Wheel!
+        </button>
+    </div>
+
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+            <h2 class="text-2xl font-bold mb-4">Congratulations! 🎉</h2>
+            <p id="win-text" class="text-lg text-slate-600 mb-6"></p>
+            <button onclick="closeModal()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-500 transition">
+                Collect Prize
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const wheel = document.getElementById('wheel');
+        const btn = document.getElementById('spin-btn');
+        const modal = document.getElementById('modal');
+        const winText = document.getElementById('win-text');
+        
+        const prizes = ["Gift Card", "Movie Tix", "Coffee", "Mystery Box"];
+        let currentRotation = 0;
+
+        btn.addEventListener('click', () => {
+            btn.disabled = true;
+            
+            // Random spin: 5 to 10 full rotations (1800-3600 degrees) plus an offset
+            const randomRotation = Math.floor(Math.random() * 360) + 1800;
+            currentRotation += randomRotation;
+            
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+            
+            // Determine result after transition (4 seconds)
+            setTimeout(() => {
+                const normalizedRotation = currentRotation % 360;
+                
+                // Wheel segments are 90 degrees each. 
+                // Pointer is at the top (0 degrees).
+                // 0-90 is segment 1 (top-right), 90-180 is segment 2 (bottom-right), etc.
+                let index = Math.floor(normalizedRotation / 90);
+
+                winText.innerText = `You won: ${prizes[index]}!`;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }, 4100);
+        });
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
